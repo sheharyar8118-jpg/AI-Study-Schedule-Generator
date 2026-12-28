@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="pagehead">
+  <div><h1>Your study dashboard</h1><p>Plan your work, meet deadlines, and track progress.</p></div>
+  <div class="stats">
+    <div><strong>{{ total }}</strong><small>Total tasks</small></div>
+    <div><strong>{{ completed }}</strong><small>Completed</small></div>
+  </div>
+</header>
+<div class="columns">
+  <section class="card">
+    <h2>Add a study task</h2>
+    <form method="post" action="{{ url_for('add_task') }}">
+      <label>Subject</label><input name="subject" placeholder="e.g. Machine Learning" required>
+      <label>Task / assignment</label><input name="title" placeholder="e.g. Prepare lecture 4" required>
+      <label>Deadline</label><input name="due_date" type="date" min="{{ today }}" required>
+      <label>Estimated study hours</label><input name="duration" type="number" min="0.5" step="0.5" required>
+      <label>Difficulty (1 easy – 5 hard)</label>
+      <select name="difficulty">{% for n in range(1, 6) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}</select>
+      <button>Add task</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Study availability</h2>
+    <form method="post" action="{{ url_for('save_availability') }}">
+      <label>Available hours per day</label>
+      <input name="hours_per_day" type="number" min="0.5" max="16" step="0.5" value="{{ availability.hours_per_day if availability else 3 }}" required>
+      <label>Preferred start time</label>
+      <input name="start_time" type="time" value="{{ availability.start_time if availability else '16:00' }}" required>
+      <label>Preferred end time</label>
+      <input name="end_time" type="time" value="{{ availability.end_time if availability else '20:00' }}" required>
+      <button>Save availability</button>
+    </form>
+    <p class="hint">The planner schedules tasks inside this time window and respects your daily hour limit. Daily hours cannot exceed the selected time window.</p>
+  </section>
+</div>
+<section class="card">
+  <div class="sectionhead"><h2>Your tasks</h2>
+    <form method="post" action="{{ url_for('generate') }}"><button>Generate weekly schedule</button></form>
+  </div>
+  {% if tasks %}
+  <div class="tablewrap"><table>
+    <tr><th>Subject</th><th>Task</th><th>Deadline</th><th>Hours</th><th>Difficulty</th><th>Status</th><th>Action</th></tr>
+    {% for t in tasks %}
+    <tr>
+      <td>{{ t.subject }}</td><td>{{ t.title }}</td><td>{{ t.due_date }}</td><td>{{ t.duration }}</td>
+      <td>{{ t.difficulty }}/5</td><td><span class="status">{{ t.status }}</span></td>
+      <td>
+        {% if t.status != 'Completed' %}
+        <form method="post" action="{{ url_for('complete_task', task_id=t.id) }}"><button class="small">Complete</button></form>
+        {% endif %}
+        <form method="post" action="{{ url_for('delete_task', task_id=t.id) }}"><button class="small danger">Delete</button></form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<p>No tasks yet. Add your first study task above.</p>{% endif %}
+</section>
+{% if schedule is not none %}
+<section class="card">
+  <div class="sectionhead"><h2>Generated weekly schedule</h2><a class="button secondary" href="{{ url_for('export') }}">Export CSV</a></div>
+  {% if schedule %}
+  <div class="tablewrap"><table>
+    <tr><th>Date</th><th>Time</th><th>Subject</th><th>Task</th><th>Hours</th><th>Priority</th><th>Why scheduled?</th></tr>
+    {% for s in schedule %}
+    <tr><td>{{ s.day }}</td><td>{{ s.start_time }}–{{ s.end_time }}</td><td>{{ s.subject }}</td>
+      <td>{{ s.title }}</td><td>{{ s.hours }}</td><td>{{ s.priority }}</td><td>{{ s.reason }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<p>Add pending tasks to generate a schedule.</p>{% endif %}
+  <p class="hint">This is a planning suggestion, not a guarantee of academic results. Tasks that do not fit are marked “Not scheduled”.</p>
+</section>
+{% endif %}
+{% endblock %}
