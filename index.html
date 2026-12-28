@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StudySmart | Study Schedule Generator</title>
+<style>
+:root{--bg:#f4f7fb;--ink:#182338;--muted:#65738a;--line:#e3e9f2;--blue:#3559e0;--green:#13845c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#17264a;color:white;padding:28px max(20px,calc((100% - 1100px)/2))}
+header h1{margin:0;font-size:27px}header p{margin:5px 0 0;color:#cbd5ef}
+main{max-width:1100px;margin:26px auto;padding:0 18px}.notice{background:#fff8df;border:1px solid #f1df9c;border-radius:12px;padding:12px 15px;color:#6d5510;margin-bottom:18px;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:20px;margin-bottom:18px;box-shadow:0 4px 18px #1d31500a}
+h2{font-size:18px;margin:0 0 15px}label{display:block;font-weight:600;font-size:13px;margin:10px 0 5px}input,select{width:100%;padding:10px 11px;border:1px solid #ccd5e3;border-radius:9px;font:inherit;background:white;color:var(--ink)}
+button,.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer;font:inherit;text-decoration:none;display:inline-block;margin-top:12px}button.secondary,.btn.secondary{background:#edf1ff;color:#2948bb}button.green{background:var(--green)}button.red{background:#fff0f0;color:#b42318}button.small{padding:6px 9px;margin:2px;font-size:12px}
+.stats{display:flex;gap:12px;margin-bottom:18px}.stat{background:white;border:1px solid var(--line);padding:12px 16px;border-radius:12px;min-width:120px}.stat b{font-size:23px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.rowhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:650;background:#fafbfe}.muted{color:var(--muted);font-size:13px}.pill{background:#eef2ff;color:#334db5;padding:3px 8px;border-radius:99px;font-size:12px}.empty{padding:20px;color:var(--muted);text-align:center}
+@media(max-width:700px){.grid{grid-template-columns:1fr}header{padding:22px 18px}.stats{flex-wrap:wrap}}
+</style></head>
+<body>
+<header><h1>StudySmart</h1><p>Study Schedule Generator · Organize tasks, prioritize deadlines, and plan your week.</p></header>
+<main>
+<div class="notice"><b>Demo privacy:</b> This is a browser-based demo. Your tasks are saved only in this browser on this device. Do not enter passwords or sensitive personal information.</div>
+<div class="stats"><div class="stat"><b id="total">0</b><span>Total tasks</span></div><div class="stat"><b id="done">0</b><span>Completed</span></div><div class="stat"><b id="pending">0</b><span>Pending</span></div></div>
+<div class="grid">
+<section class="card"><h2>Add a study task</h2>
+<form id="taskForm">
+<label>Subject</label><input id="subject" required maxlength="50" placeholder="e.g. Machine Learning">
+<label>Task / assignment</label><input id="title" required maxlength="100" placeholder="e.g. Prepare lecture 4">
+<label>Deadline</label><input id="due" type="date" required>
+<label>Estimated study hours</label><input id="duration" type="number" min=".5" max="100" step=".5" required value="2">
+<label>Difficulty (1 easy – 5 hard)</label><select id="difficulty"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+<button type="submit">Add task</button></form></section>
+<section class="card"><h2>Study availability</h2>
+<label>Available hours per day</label><input id="hours" type="number" min=".5" max="16" step=".5" value="3">
+<label>Preferred start time</label><input id="start" type="time" value="16:00">
+<label>Preferred end time</label><input id="end" type="time" value="20:00">
+<button id="saveSettings" class="secondary">Save availability</button>
+<p class="muted">The planner respects your daily limit and preferred time window.</p></section></div>
+<section class="card"><div class="rowhead"><h2>Your tasks</h2><button id="generate" class="green">Generate weekly schedule</button></div>
+<div id="tasks"></div></section>
+<section class="card" id="scheduleCard" hidden><div class="rowhead"><h2>Generated weekly schedule</h2><button id="export" class="secondary">Export CSV</button></div><div id="schedule"></div><p class="muted">The planner uses a transparent rule-based priority score: deadline urgency + difficulty + estimated effort. It is not a trained machine-learning model.</p></section>
+</main>
+<script>
+const KEY="studysmart_demo_v1";let state={tasks:[],hours:3,start:"16:00",end:"20:00",schedule:null};
+try{state={...state,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){}
+const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10);
+$("due").min=today();
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){
+$("total").textContent=state.tasks.length;$("done").textContent=state.tasks.filter(t=>t.done).length;$("pending").textContent=state.tasks.filter(t=>!t.done).length;
+$("hours").value=state.hours;$("start").value=state.start;$("end").value=state.end;
+$("tasks").innerHTML=state.tasks.length?'<div class="tablewrap"><table><thead><tr><th>Subject</th><th>Task</th><th>Deadline</th><th>Hours</th><th>Difficulty</th><th>Status</th><th>Action</th></tr></thead><tbody>'+state.tasks.map((t,i)=>'<tr><td>'+esc(t.subject)+'</td><td>'+esc(t.title)+'</td><td>'+t.due+'</td><td>'+t.duration+'</td><td>'+t.difficulty+'/5</td><td><span class="pill">'+(t.done?'Completed':'Pending')+'</span></td><td>'+(t.done?'': '<button class="small green" onclick="completeTask('+i+')">Complete</button>')+'<button class="small red" onclick="deleteTask('+i+')">Delete</button></td></tr>').join("")+'</tbody></table></div>':'<div class="empty">No tasks yet. Add your first study task above.</div>';
+if(state.schedule){$("scheduleCard").hidden=false;$("schedule").innerHTML=state.schedule.length?'<div class="tablewrap"><table><thead><tr><th>Date</th><th>Time</th><th>Subject</th><th>Task</th><th>Hours</th><th>Priority</th></tr></thead><tbody>'+state.schedule.map(s=>'<tr><td>'+s.day+'</td><td>'+s.from+'–'+s.to+'</td><td>'+esc(s.subject)+'</td><td>'+esc(s.title)+'</td><td>'+s.hours+'</td><td>'+s.score+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Add pending tasks to generate a schedule.</div>'}else $("scheduleCard").hidden=true;
+}
+window.completeTask=i=>{state.tasks[i].done=true;save()};window.deleteTask=i=>{state.tasks.splice(i,1);state.schedule=null;save()};
+$("taskForm").addEventListener("submit",e=>{e.preventDefault();state.tasks.push({subject:$("subject").value.trim(),title:$("title").value.trim(),due:$("due").value,duration:Number($("duration").value),difficulty:Number($("difficulty").value),done:false});state.schedule=null;e.target.reset();$("due").min=today();save()});
+$("saveSettings").onclick=()=>{let h=Number($("hours").value),a=$("start").value,b=$("end").value;if(!h||h<.5||h>16||!a||!b||b<=a||h>(time(b)-time(a))){alert("Check the hours and time window. Daily hours must fit inside the selected start/end times.");return}state.hours=h;state.start=a;state.end=b;state.schedule=null;save();alert("Availability saved.")};
+function time(s){let [h,m]=s.split(":").map(Number);return h+m/60}
+$("generate").onclick=()=>{let pending=state.tasks.filter(t=>!t.done).map(t=>({...t}));if(!pending.length){state.schedule=[];save();return}let now=new Date();now.setHours(0,0,0,0);function score(t){let d=Math.round((new Date(t.due+"T00:00:00")-now)/86400000),u=d<=0?10:d<=2?8:d<=5?6:d<=10?3:1;return u+t.difficulty*2+Math.min(t.duration,5)}
+pending.sort((a,b)=>score(b)-score(a));let cap=Math.min(Number(state.hours),time(state.end)-time(state.start)),used=Array(7).fill(0),out=[];
+for(let t of pending){let left=t.duration;for(let i=0;i<7&&left>0;i++){let block=Math.min(left,cap-used[i]);if(block<=0)continue;let from=time(state.start)+used[i],to=from+block;const fmt=x=>String(Math.floor(x)).padStart(2,"0")+":"+String(Math.round((x%1)*60)).padStart(2,"0");let d=new Date(now);d.setDate(d.getDate()+i);out.push({day:d.toISOString().slice(0,10),from:fmt(from),to:fmt(to),subject:t.subject,title:t.title,hours:Number(block.toFixed(2)),score:score(t)});used[i]+=block;left-=block}if(left>0)out.push({day:"Not scheduled",from:"—",to:"—",subject:t.subject,title:t.title,hours:Number(left.toFixed(2)),score:score(t)})}
+state.schedule=out;save()};
+$("export").onclick=()=>{let rows=[["Date","Start","End","Subject","Task","Hours","Priority"],...state.schedule.map(s=>[s.day,s.from,s.to,s.subject,s.title,s.hours,s.score])];let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="weekly_study_schedule.csv";a.click();URL.revokeObjectURL(a.href)};
+render();
+</script></body></html>
