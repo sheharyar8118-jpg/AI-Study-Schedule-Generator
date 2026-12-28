@@ -1,0 +1,5 @@
+subject,task,due_date,duration_hours,difficulty,status
+Machine Learning,Prepare lecture 3,2027-01-05,2,3,Pending
+Operating Systems,Complete process management lab,2027-01-02,3,5,Pending
+Knowledge Representation,Revise semantic networks,2027-01-08,1.5,2,Pending
+Python,Practice functions,2027-01-10,2,2,Pending
