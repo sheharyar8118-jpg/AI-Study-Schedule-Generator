@@ -1,0 +1,23 @@
+:root{font-family:Arial,sans-serif;color:#172033;background:#f3f6fb}
+*{box-sizing:border-box}body{margin:0}
+nav{min-height:64px;background:#172b4d;color:white;display:flex;align-items:center;gap:24px;padding:12px max(calc((100% - 1100px)/2),24px)}
+nav a{color:white;text-decoration:none}.brand{font-size:21px;font-weight:bold;margin-right:auto}
+main{max-width:1100px;margin:30px auto;padding:0 18px}
+.pagehead,.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.pagehead h1{margin-bottom:5px}.pagehead p,.hint{color:#667085}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:white;border-radius:14px;padding:22px;margin:18px 0;box-shadow:0 5px 20px #15294b0d}
+.auth{max-width:440px;margin:60px auto}h1,h2{color:#172b4d}h2{font-size:20px;margin-top:0}
+label{display:block;font-size:13px;font-weight:bold;margin:13px 0 6px}
+input,select{width:100%;padding:11px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px}
+button,.button{background:#2457c5;color:white;border:0;border-radius:8px;padding:11px 16px;font-weight:bold;cursor:pointer;margin-top:14px;text-decoration:none;display:inline-block}
+button:hover,.button:hover{background:#17449f}.secondary{background:#edf2ff;color:#214ba6}
+.stats{display:flex;gap:12px}.stats div{background:white;border-radius:10px;padding:12px 20px;text-align:center}
+.stats strong,.stats small{display:block}.stats strong{font-size:24px}.stats small{color:#667085}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #eaecf0;vertical-align:top}
+th{background:#f8faff;color:#475467}.status{background:#eef4ff;color:#214ba6;padding:4px 8px;border-radius:20px}
+.small{font-size:11px;padding:7px 9px;margin:2px}.danger{background:#b42318}
+.flash{padding:12px;border-radius:8px;margin:12px 0}.success{background:#ecfdf3;color:#027a48}.error{background:#fef3f2;color:#b42318}
+footer{text-align:center;color:#98a2b3;padding:30px;font-size:12px}
+@media(max-width:750px){.columns{grid-template-columns:1fr}.pagehead,.sectionhead{align-items:flex-start;flex-direction:column}.stats{margin-top:10px}main{margin-top:18px}}
