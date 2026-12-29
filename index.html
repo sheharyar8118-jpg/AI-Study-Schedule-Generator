@@ -15,9 +15,13 @@ button,.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);
 .stats{display:flex;gap:12px;margin-bottom:18px}.stat{background:white;border:1px solid var(--line);padding:12px 16px;border-radius:12px;min-width:120px}.stat b{font-size:23px;display:block}.stat span{font-size:12px;color:var(--muted)}
 .rowhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:650;background:#fafbfe}.muted{color:var(--muted);font-size:13px}.pill{background:#eef2ff;color:#334db5;padding:3px 8px;border-radius:99px;font-size:12px}.empty{padding:20px;color:var(--muted);text-align:center}
 @media(max-width:700px){.grid{grid-template-columns:1fr}header{padding:22px 18px}.stats{flex-wrap:wrap}}
+
+/* Demo sign-in screen */
+.login-screen{position:fixed;inset:0;z-index:20;background:linear-gradient(135deg,#17264a,#3559e0);display:grid;place-items:center;padding:20px}.login-box{width:min(420px,100%);background:#fff;border-radius:18px;padding:28px;box-shadow:0 20px 60px #08163255}.login-box h2{font-size:24px;margin:0 0 6px}.login-box p{color:#65738a;margin:0 0 18px}.login-box button{width:100%}.login-note{font-size:12px;color:#65738a;margin-top:14px!important}.login-error{color:#b42318!important;font-size:13px;min-height:18px}.userbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.userbar button{margin:0;padding:7px 10px;font-size:12px}
 </style></head>
 <body>
-<header><h1>StudySmart</h1><p>Study Schedule Generator · Organize tasks, prioritize deadlines, and plan your week.</p></header>
+<div class="login-screen" id="loginScreen"><div class="login-box"><h2>Welcome to StudySmart</h2><p>Sign in to open your study planner demo.</p><form id="demoLoginForm"><label for="demoName">Your name</label><input id="demoName" required maxlength="60" autocomplete="name" placeholder="Enter your name"><label for="demoEmail">Email address</label><input id="demoEmail" type="email" required maxlength="120" autocomplete="email" placeholder="name@example.com"><button type="submit">Continue to StudySmart</button><p class="login-error" id="loginError" aria-live="polite"></p></form><p class="login-note">Classroom demo sign-in only. This static demo does not verify accounts or store passwords. Your study tasks remain in this browser.</p></div></div>
+<header><div class="userbar"><div style="flex:1"><h1>StudySmart</h1><p>Study Schedule Generator · Organize tasks, prioritize deadlines, and plan your week.</p></div><span id="signedInName"></span><button id="demoLogout" class="secondary" type="button">Log out</button></div></header>
 <main>
 <div class="notice"><b>Demo privacy:</b> This is a browser-based demo. Your tasks are saved only in this browser on this device. Do not enter passwords or sensitive personal information.</div>
 <div class="stats"><div class="stat"><b id="total">0</b><span>Total tasks</span></div><div class="stat"><b id="done">0</b><span>Completed</span></div><div class="stat"><b id="pending">0</b><span>Pending</span></div></div>
@@ -62,5 +66,11 @@ pending.sort((a,b)=>score(b)-score(a));let cap=Math.min(Number(state.hours),time
 for(let t of pending){let left=t.duration;for(let i=0;i<7&&left>0;i++){let block=Math.min(left,cap-used[i]);if(block<=0)continue;let from=time(state.start)+used[i],to=from+block;const fmt=x=>String(Math.floor(x)).padStart(2,"0")+":"+String(Math.round((x%1)*60)).padStart(2,"0");let d=new Date(now);d.setDate(d.getDate()+i);out.push({day:d.toISOString().slice(0,10),from:fmt(from),to:fmt(to),subject:t.subject,title:t.title,hours:Number(block.toFixed(2)),score:score(t)});used[i]+=block;left-=block}if(left>0)out.push({day:"Not scheduled",from:"—",to:"—",subject:t.subject,title:t.title,hours:Number(left.toFixed(2)),score:score(t)})}
 state.schedule=out;save()};
 $("export").onclick=()=>{let rows=[["Date","Start","End","Subject","Task","Hours","Priority"],...state.schedule.map(s=>[s.day,s.from,s.to,s.subject,s.title,s.hours,s.score])];let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="weekly_study_schedule.csv";a.click();URL.revokeObjectURL(a.href)};
+// Demo-only sign-in gate. No password is collected or stored.
+const DEMO_SESSION="studysmart_demo_user";
+function showPlanner(){const user=JSON.parse(sessionStorage.getItem(DEMO_SESSION)||"null");$("loginScreen").style.display=user?"none":"grid";$("signedInName").textContent=user?"Signed in: "+user.name:"";}
+$("demoLoginForm").addEventListener("submit",e=>{e.preventDefault();const name=$("demoName").value.trim(),email=$("demoEmail").value.trim();if(!name||!email){$("loginError").textContent="Please enter your name and email.";return}sessionStorage.setItem(DEMO_SESSION,JSON.stringify({name,email}));$("loginError").textContent="";showPlanner()});
+$("demoLogout").onclick=()=>{sessionStorage.removeItem(DEMO_SESSION);showPlanner()};
+showPlanner();
 render();
 </script></body></html>
